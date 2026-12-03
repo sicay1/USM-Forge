@@ -30,7 +30,7 @@ r=await fetch(base+url+`/exports/${p.exports[0].id}/video.usm`);assert.equal(r.s
 await writeFile('test-output/audio.usm',Buffer.from(await r.arrayBuffer()));
 const info=await probe('test-output/audio.usm',true);assert.ok(info.streams.some(s=>s.codec_type==='audio'));
 assert.equal(info.streams.find(s=>s.codec_type==='video').nb_read_frames,'48');
-if(p.exports[0].backend==='native') assert.deepEqual(inspectUsm(await readFile('test-output/audio.usm')).cues,[{name:'loop_point',time:208,id:1},{name:'loop_start',time:1792,id:2}]);
+if(p.exports[0].backend==='native') assert.deepEqual(inspectUsm(await readFile('test-output/audio.usm')).cues,[{name:'start',time:0,id:0},{name:'loop_point',time:208,id:0},{name:'loop_start',time:1792,id:0},{name:'end',time:2000,id:0}]);
 await request(url,{},'DELETE');
 r=await fetch(base+url);assert.equal(r.status,404);
 console.log('PASS: MP4 + audio, FPS/resolution rebuild, cue remap, project restore, invalid inputs, missing-file recovery, range errors, audio USM export, project cleanup.');

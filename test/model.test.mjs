@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { settings, cues, cueText, parseCueText, loopRange, defaultCues, cuePair, rescaleCuePair, Queue } from '../lib/model.mjs';
+import { settings, cues, cueText, parseCueText, loopRange, loginMovieCues, defaultCues, cuePair, rescaleCuePair, Queue } from '../lib/model.mjs';
 
 test('cue timebase round trip at 30fps, repeated IDs, EOF cue', () => {
   const list = parseCueText('1000\n0,0,start\n0500,1,loop_point\n6500,2,loop_start\n8000,0,end\n', 30, 240);
@@ -54,4 +54,16 @@ test('legacy projects migrate their saved range and FPS changes retain A/B times
   old.loop={a:0,b:240};
   assert.deepEqual(rescaleCuePair(old,481,60).loop,{a:0,b:481,enabled:false});
   assert.deepEqual(rescaleCuePair({},1,30).loop,{a:0,b:1,enabled:false});
+});
+
+test('557 exports four type-zero cues and restores both editor markers from the exported text', () => {
+  for (const [a,b] of [[6,317],[0,361],[0,317],[6,361]]) {
+    const result = loginMovieCues({a,b},361);
+    assert.deepEqual(result, [
+      {name:'start',id:0,frame:0}, {name:'loop_point',id:0,frame:a},
+      {name:'loop_start',id:0,frame:b}, {name:'end',id:0,frame:361}
+    ]);
+    const imported = cuePair(parseCueText(cueText(result,30),30,361),361);
+    assert.deepEqual(imported.cues, [{name:'A',id:1,frame:a},{name:'B',id:2,frame:b}]);
+  }
 });

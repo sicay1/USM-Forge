@@ -98,7 +98,7 @@ The first line of `cue_point.txt` is the timebase in ticks per second. Each subs
 6500,2,B
 ```
 
-Text imports must contain exactly two cues and are snapped to the nearest frame, then normalized to A (ID 1) and B (ID 2). Exports use 1000 ticks/second and rounded millisecond timestamps. Additional cue parameter columns are not supported. Existing project JSON files retain their saved A/B range when migrated to two cues; old exported files are not modified. `loop.enabled` is derived from both boundaries being inside the video, not an independent setting or a guarantee of game-client behavior.
+The editor saves A (ID 1) and B (ID 2). USM exports and their accompanying cue text use the 557 login movie format: `start` at zero, `loop_point` at A, `loop_start` at B, and `end` at the full video duration. All four have cue type 0. You can import either the editor’s two markers or the exported four-cue text to restore A/B. Times snap to the nearest frame. Exports use 1000 ticks/second and rounded millisecond timestamps. Additional cue parameter columns are not supported. Existing project JSON files retain their saved A/B range when migrated to two cues; old exported files are not modified. `loop.enabled` is derived from both boundaries being inside the video, not an independent setting or a guarantee of game-client behavior.
 
 Project JSON contains settings/cues/loop selection, not the source video. To restore on another machine, upload the same video, apply the matching resolution/FPS, then import the JSON. The `usm-studio/v1` schema identifier is intentionally retained for compatibility with earlier project files.
 
@@ -135,7 +135,6 @@ node scripts/smoke.mjs
 
 Smoke scripts default to `http://127.0.0.1:3213`; set `BASE_URL` to test another port. The basic script accepts `SMOKE_VIDEO` for another 8-second, 30-fps test input and intentionally retains its project for inspection. These tests create projects/exports on the server; do not point them at an instance holding important work.
 
-**Known test limitation:** `scripts/smoke-audio.mjs` and `scripts/smoke-avi.mjs` still assert the legacy embedded cue names `loop_point` / `loop_start`. The current API normalizes those names to A/B, so these scripts need their expected names updated before they can pass against this version. They only clean up their server projects on success.
 
 For a directly configured development environment, `npm start` defaults to `http://127.0.0.1:3210` (not Compose's host port 3213) and stores projects in `data/`. Set `HOST`, `PORT`, and `DATA_DIR` as needed; native encoding also needs the Python dependencies and `USM_BACKEND=native` / `PYTHON_PATH` configured appropriately. Merely running `npm ci` does not install media encoders.
 

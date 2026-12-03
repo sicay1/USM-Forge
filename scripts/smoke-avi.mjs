@@ -23,7 +23,7 @@ p=await wait(p.id);const exp=p.exports[0];assert.equal(exp.backend,'native');ass
 const r=await fetch(base+prefix+`/exports/${exp.id}/video.usm`);assert.ok(r.ok);
 const usm=Buffer.from(await r.arrayBuffer()),structure=inspectUsm(usm);
 assert.equal(structure.frames,60);assert.ok(structure.seekCount>0);
-assert.deepEqual(structure.cues,[{name:'loop_point',time:500,id:1},{name:'loop_start',time:1500,id:2}]);
+assert.deepEqual(structure.cues,[{name:'start',time:0,id:0},{name:'loop_point',time:500,id:0},{name:'loop_start',time:1500,id:0},{name:'end',time:2000,id:0}]);
 const report=await json(prefix+`/exports/${exp.id}/verification.json`);
 assert.equal(report.decoder.codec,'mpeg1video');assert.equal(report.decoder.frames,60);assert.equal(report.mediaHash,structure.mediaHash);
 await writeFile('test-output/avi.usm',usm);
